@@ -1,5 +1,6 @@
+import fetchMock from 'fetch-mock'
 import { getWallet, setApiKey } from 'dist/cjs/index.js'
-import { mock, resetMocks, trigger } from 'depay-web3mock'
+import { mock, resetMocks, trigger } from 'depay-web3-mock'
 
 describe('Generic Ethereum Wallet', () => {
 
@@ -60,7 +61,7 @@ describe('Generic Ethereum Wallet', () => {
     trigger('chainChanged', '0x89')
     expect(networkChangedTo).toEqual('polygon')
 
-    trigger('chainChanged', '0x01')
+    trigger('chainChanged', '0x1')
     expect(networkChangedTo).toEqual('ethereum')
   })
 
@@ -73,43 +74,51 @@ describe('Generic Ethereum Wallet', () => {
     )
   })
 
-  it('provides wallet assets', async ()=> {
-    mock('ethereum')
-
-    let apiKey = 'Test123'
-    setApiKey(apiKey)
-
-    let assets = [
-      {
-        "name": "Dai Stablecoin",
-        "symbol": "DAI",
-        "address": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-        "type": "ERC20",
-        "balance": "8007804249707967889272"
-      }, {
-        "name": "DePay",
-        "symbol": "DEPAY",
-        "address": "0xa0bEd124a09ac2Bd941b10349d8d224fe3c955eb",
-        "type": "ERC20",
-        "balance": "212816860003097638129"
-      }
-    ]
-
-    global.fetch = jest.fn((url, options)=>{
-      expect(url).toEqual('https://api.depay.pro/v1/assets?account=0xd8da6bf26964af9d7eed9e03e53415d37aa96045&blockchain=ethereum')
-      expect(options).toEqual({ headers: { 'X-Api-Key': 'Test123' } })
-      return Promise.resolve({
-        json: () => Promise.resolve(assets)
-      })
-    })
-
-    let wallet = getWallet()
-
-    expect(await wallet.assets()).toEqual(assets)
-  })
-
-  it('should provides the blockchains that are supported by the wallet', () => {
+  it('provides the blockchains that are supported by the wallet', () => {
     mock('ethereum')
     expect(getWallet().blockchains).toEqual(['ethereum'])
   });
+
+  describe('assets', ()=> {
+
+    afterEach(()=>fetchMock.reset())
+    beforeEach(()=>{
+      mock('ethereum')
+      setApiKey('TEST-123')
+      fetchMock.get({
+          url: 'https://api.depay.pro/v1/assets?account=0xd8da6bf26964af9d7eed9e03e53415d37aa96045&blockchain=ethereum',
+          headers: { 'X-Api-Key': 'TEST-123' }
+        }, [{
+          "name": "Ether",
+          "symbol": "ETH",
+          "address": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+          "type": "NATIVE"
+        }, {
+          "name": "Dai Stablecoin",
+          "symbol": "DAI",
+          "address": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+          "type": "ERC20"
+        }]
+      )
+    })
+
+    it('fetches only the assets of for ethereum', async()=> {
+      expect(await getWallet().assets('ethereum')).toEqual([
+        {
+          name: 'Ether',
+          symbol: 'ETH',
+          address: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+          type: 'NATIVE',
+          blockchain: 'ethereum'
+        },
+        {
+          name: 'Dai Stablecoin',
+          symbol: 'DAI',
+          address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+          type: 'ERC20',
+          blockchain: 'ethereum'
+        }
+      ])
+    })
+  })
 });
