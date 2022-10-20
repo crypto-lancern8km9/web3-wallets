@@ -56,7 +56,7 @@ describe('window.ethereum wallet', () => {
 
         it('provides the blockchains that are supported by the wallet', () => {
           mock(blockchain)
-          expect(wallet.blockchains).toEqual(['ethereum', 'bsc', 'polygon'])
+          expect(wallet.blockchains).toEqual(supportedBlockchains.evm)
         });
 
         it('allows to switch network', async ()=>{

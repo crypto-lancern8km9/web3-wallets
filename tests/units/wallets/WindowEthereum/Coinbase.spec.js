@@ -46,7 +46,7 @@ describe('Coinbase Wallet', () => {
       })
 
       it('provides the blockchains that are supported by the wallet', () => {
-        expect(wallet.blockchains).toEqual(['ethereum', 'bsc', 'polygon'])
+        expect(wallet.blockchains).toEqual(supportedBlockchains.evm)
       })      
     })
   })

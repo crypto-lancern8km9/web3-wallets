@@ -122,6 +122,7 @@ describe('window.ethereum wallet sendTransaction', () => {
             'ethereum': 'https://etherscan.io/tx/',
             'bsc': 'https://bscscan.com/tx/',
             'polygon': 'https://polygonscan.com/tx/',
+            'velas': 'https://evmexplorer.velas.com/tx/',
           }[blockchain]
           expect(submittedTransaction.url).toEqual(`${blockexplorer}${submittedTransaction.id}`)
         })
@@ -262,7 +263,8 @@ describe('window.ethereum wallet sendTransaction', () => {
           let blockexplorer = {
             'ethereum': 'https://etherscan.io/tx/',
             'bsc': 'https://bscscan.com/tx/',
-            'polygon': 'https://polygonscan.com/tx/'
+            'polygon': 'https://polygonscan.com/tx/',
+            'velas': 'https://evmexplorer.velas.com/tx/',
           }[blockchain]
           expect(submittedTransaction.url).toEqual(`${blockexplorer}${submittedTransaction.id}`)
         })
@@ -317,7 +319,7 @@ describe('window.ethereum wallet sendTransaction', () => {
         
         beforeEach(()=>{
 
-          otherBlockchain = ['ethereum', 'bsc', 'polygon'].filter((b)=>b != blockchain)[0]
+          otherBlockchain = supportedBlockchains.evm.filter((b)=>b != blockchain)[0]
 
           mockedTransaction = mock({
             blockchain: otherBlockchain,
