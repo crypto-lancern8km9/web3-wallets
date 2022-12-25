@@ -344,15 +344,21 @@ describe('WalletConnect: sendTransaction', () => {
 
         let otherBlockchain
         
-        beforeEach(()=>{
+        beforeEach(async()=>{
 
-          otherBlockchain = ['ethereum', 'bsc', 'polygon'].filter((b)=>b != blockchain)[0]
+          otherBlockchain = supportedBlockchains.evm.filter((b)=>b != blockchain)[0]
+
+          resetCache()
+          resetMocks()
+          provider = await getProvider(otherBlockchain)
+          mock({ blockchain, accounts: { return: [account] }, wallet: 'walletconnect', connector: wallets.WalletConnect })
+          mock({ blockchain, provider, wallet: 'walletconnect', connector: wallets.WalletConnect })
 
           mockedTransaction = mock({
             blockchain: otherBlockchain,
             transaction: {
               to: '0xae60ac8e69414c2dc362d0e6a03af643d1d85b92',
-              value: '1000000000000000000',
+              value: '1000000000000000000'
             }
           })
           
@@ -361,15 +367,19 @@ describe('WalletConnect: sendTransaction', () => {
             to: address,
             value: 1
           }
-
-          mock({ blockchain: otherBlockchain, provider, accounts: { return: [account] } })
         })
 
-        it('rejects to switch network because it cant switch network automatically (user has to switch)', async ()=> {
+        it('switches network if transaction is supposed to be sent on different network', async ()=> {
           connect(blockchain)
-          await expect(
-            wallet.sendTransaction(transaction)
-          ).rejects.toEqual({ code: 'WRONG_NETWORK' })
+          let switchMock = mock({
+            blockchain,
+            network: {
+              switchTo: otherBlockchain
+            }
+          })
+          let submittedTransaction = await wallet.sendTransaction(transaction)
+          expect(mockedTransaction).toHaveBeenCalled()
+          expect(switchMock).toHaveBeenCalled()
         })
       })
     })
