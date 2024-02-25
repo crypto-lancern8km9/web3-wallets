@@ -14,7 +14,8 @@ export default class PhantomEVM extends WindowEthereum {
   static isAvailable = async()=>{
     return (
       window.phantom &&
-      window.phantom.ethereum
+      window.phantom.ethereum &&
+      ! window?.ethereum?.isMagicEden
     )
   }
 }
